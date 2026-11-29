@@ -550,3 +550,89 @@ def test_sufficientSubset():
         TreeNode.build([1, 2, 3, 4, -99, -99, 7, 8, 9, -99, -99, 12, 13, -99, 14]),
         1,
     ) == TreeNode.build([1, 2, 3, 4, None, None, 7, 8, 9, None, 14])
+
+
+def isCousins(root: TreeNode | None, x: int, y: int) -> bool:
+    if not root:
+        return False
+
+    queue = deque([(root, None)])
+
+    while queue:
+        n = len(queue)
+        x_found = False
+        y_found = False
+        parent_x = None
+        parent_y = None
+        for _ in range(n):
+            node, parent = queue.popleft()
+            if node.val == x:
+                x_found = True
+                parent_x = parent
+            if node.val == y:
+                y_found = True
+                parent_y = parent
+
+            if x_found and y_found and parent_x != parent_y:
+                return True
+
+            if node.left:
+                queue.append((node.left, node))
+            if node.right:
+                queue.append((node.right, node))
+
+    return False
+
+
+def test_isCousins():
+    assert isCousins(TreeNode.build([1, 2, 3, None, 4]), 2, 3) == False
+    assert isCousins(TreeNode.build([1, 2, 3, 4]), 4, 3) == False
+    assert isCousins(TreeNode.build([1, 2, 3, None, 4, None, 5]), x=5, y=4) == True
+
+
+def increasingBST(root: TreeNode | None) -> TreeNode | None:
+    # https://leetcode.com/problems/increasing-order-search-tree/description/
+    dummy = TreeNode(0)
+
+    def dfs(node: TreeNode | None, curr: TreeNode) -> TreeNode:
+        if not node:
+            return curr
+
+        curr = dfs(node.left, curr)
+        node.left = None
+        curr.right = node
+
+        return dfs(node.right, node)
+
+    dfs(root, dummy)
+    return dummy.right
+
+
+def test_increasingBST():
+    assert increasingBST(
+        TreeNode.build([5, 3, 6, 2, 4, None, 8, 1, None, None, None, 7, 9])
+    ) == TreeNode.build(
+        [1, None, 2, None, 3, None, 4, None, 5, None, 6, None, 7, None, 8, None, 9]
+    )
+
+
+def isValidBST(root: TreeNode | None) -> bool:
+
+    def dfs(node: TreeNode | None, min_val: float, max_val: float) -> bool:
+        if not node:
+            return True
+
+        if min_val < node.val < max_val:
+            return dfs(node.left, min_val, node.val) and dfs(
+                node.right, node.val, max_val
+            )
+
+        return False
+
+    return dfs(root, float("-inf"), float("inf"))
+
+
+def test_isValidBST():
+    assert isValidBST(TreeNode.build([5, 4, 6, None, None, 3, 7])) == False
+    assert isValidBST(TreeNode.build([2, 1, 3])) == True
+    assert isValidBST(TreeNode.build([5, 1, 4, None, None, 3, 6])) == False

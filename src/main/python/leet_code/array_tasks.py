@@ -1,6 +1,7 @@
 import itertools
+import operator
 from collections import Counter, defaultdict, deque
-from functools import lru_cache
+from functools import lru_cache, reduce
 from math import comb, gcd
 
 
@@ -709,3 +710,135 @@ def test_parse_brackets():
     assert parse_brackets(")(") is False
     assert parse_brackets("()") is True
     assert parse_brackets("") is True
+
+
+def minScoreTriangulation(values: list[int]) -> int:
+    def multiply(arr: list[int]) -> int:
+        return reduce(operator.mul, arr)
+
+    def triangulate(vertices: list[int]) -> int:
+        n = len(vertices)
+        if n == 3:
+            return multiply(vertices)
+        return min(
+            multiply(vertices[i : i + 3])
+            + triangulate(vertices[: i + 1] + vertices[i + 2 :])
+            for i in range(n - 2)
+        )
+
+    return triangulate(values)
+
+
+def test_minScoreTriangulation():
+    assert minScoreTriangulation([2, 2, 2, 2, 1]) == 12
+    assert minScoreTriangulation([1, 3, 1, 4, 1, 5]) == 13
+    assert minScoreTriangulation([3, 7, 4, 5]) == 144
+    assert minScoreTriangulation([1, 2, 3]) == 6
+
+
+def minOperations(nums: list[int]) -> int:
+    # https://leetcode.com/problems/minimum-operations-to-sort-a-permutation/description/?envType=daily-question&envId=2026-10-22
+    n = len(nums)
+    if n < 2:
+        return 0
+
+    min_index = 0
+    for i, num in enumerate(nums):
+        if num == 0:
+            min_index = i
+
+    all_asc = all(
+        a < b for a, b in itertools.pairwise(nums[min_index:] + nums[:min_index])
+    )
+    all_desc = all(
+        a > b
+        for a, b in itertools.pairwise(nums[min_index + 1 :] + nums[: min_index + 1])
+    )
+
+    if all_asc:
+        return min(min_index, n - min_index + 2)
+
+    if all_desc:
+        return min(min_index + 1, n - min_index - 1) + 1
+
+    return -1
+
+
+def test_minOperations():
+    assert minOperations([1, 0, 2]) == 2
+    assert minOperations([0, 1]) == 0
+    assert minOperations([1, 2, 3, 4, 0]) == 3
+    assert minOperations([1, 0, 5, 4, 3, 2]) == 3
+    assert minOperations([0, 2, 1]) == 2
+    assert minOperations([2, 0, 1, 3]) == -1
+
+
+def longestMonotonicSubarray(nums: list[int]) -> int:
+    # https://leetcode.com/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/?envType=daily-question&envId=2026-11-12
+    result = 0
+    n = len(nums)
+    inc = 1
+    dec = 1
+
+    for i in range(1, n):
+        if nums[i - 1] < nums[i]:
+            inc += 1
+            dec = 1
+        elif nums[i - 1] > nums[i]:
+            inc = 1
+            dec += 1
+        else:
+            inc = 1
+            dec = 1
+        result = max(result, inc, dec)
+
+    return result
+
+
+def test_longestMonotonicSubarray():
+    assert longestMonotonicSubarray([1, 2, 3, 2]) == 3
+    assert longestMonotonicSubarray([3, 3, 3]) == 1
+    assert longestMonotonicSubarray([3, 2, 1]) == 3
+    assert longestMonotonicSubarray([1, 2, 3]) == 3
+
+
+def reverseParentheses(s: str) -> str:
+    chars = iter(s)
+
+    def parse() -> list[str]:
+        current = []
+        for ch in chars:
+            match ch:
+                case "(":
+                    current.extend(parse())
+                case ")":
+                    return list(reversed(current))
+                case _:
+                    current.append(ch)
+        return current
+
+    return "".join(parse())
+
+
+def test_reverseParentheses():
+    assert reverseParentheses("a(bcdefghijkl(mno)p)q") == "apmnolkjihgfedcbq"
+    assert reverseParentheses("(abcd)") == "dcba"
+
+
+def canPlaceFlowers(flowerbed: list[int], n: int) -> bool:
+    flowerbed.append(0)
+    current = 0
+    prev = 0
+    for next_plant in flowerbed:
+        if next_plant == 0 and prev == 0 and current == 0:
+            n -= 1
+            current = 1
+        prev = current
+        current = next_plant
+    return n <= 0
+
+
+def test_canPlaceFlowers():
+    assert canPlaceFlowers([1, 0, 0, 0, 0, 1], n=1) is True
+    assert canPlaceFlowers([1, 0, 0, 0, 0, 1], n=2) is False
+    assert canPlaceFlowers([0, 0, 1, 0, 0, 0, 1, 0, 0], n=3) is True

@@ -2,7 +2,7 @@ import heapq
 import math
 from bisect import bisect_left
 from collections import defaultdict, deque
-from functools import lru_cache
+from functools import lru_cache, cache
 from itertools import starmap
 from typing import Iterator
 
@@ -33,6 +33,70 @@ def findLexSmallestString(s: str, a: int, b: int) -> str:
 def test_findLexSmallestString():
     assert findLexSmallestString("5525", a=9, b=2) == "2050"
     assert findLexSmallestString(s="0011", a=4, b=2) == "0011"
+
+
+def shortestPath(n: int, edges: list[list[int]], labels: str, k: int) -> int:
+    graph = defaultdict(list)
+
+    for u, v, w in edges:
+        graph[u].append((v, w))
+
+    queue = [(0, 0, 1)]
+    visited = set()
+
+    while queue:
+        weight, node, consecutive_count = heapq.heappop(queue)
+
+        if node == n - 1:
+            return weight
+
+        if (node, consecutive_count) in visited:
+            continue
+        visited.add((node, consecutive_count))
+
+        for new_node, edge_weight in graph[node]:
+            new_cons = (
+                (consecutive_count + 1) if labels[new_node] == labels[node] else 1
+            )
+
+            if new_cons <= k:
+                heapq.heappush(queue, (weight + edge_weight, new_node, new_cons))
+
+    return -1
+
+
+def test_shortestPath():
+    assert (
+        shortestPath(
+            n=6,
+            edges=[
+                [0, 1, 5],
+                [1, 4, 5],
+                [0, 2, 5],
+                [2, 4, 10],
+                [2, 3, 2],
+                [3, 4, 5],
+                [4, 5, 1],
+            ],
+            labels="aabaaa",
+            k=3,
+        )
+        == 13
+    )
+    assert (
+        shortestPath(
+            n=3, edges=[[0, 1, 1802], [1, 0, 4223], [2, 0, 1537]], labels="gki", k=1
+        )
+        == -1
+    )
+    assert (
+        shortestPath(n=3, edges=[[0, 1, 1], [1, 2, 1], [0, 2, 3]], labels="aab", k=1)
+        == 3
+    )
+    assert (
+        shortestPath(n=3, edges=[[0, 1, 1], [1, 2, 1], [0, 2, 3]], labels="aab", k=2)
+        == 2
+    )
 
 
 # https://leetcode.com/problems/swim-in-rising-water/description/
@@ -950,3 +1014,33 @@ def test_openLock():
         openLock(deadends=["0201", "0101", "0102", "1212", "2002"], target="0202") == 6
     )
     assert openLock(deadends=["0000"], target="8888") == -1
+
+
+def minCost(grid: list[list[int]]) -> int:
+    # https://leetcode.com/problems/minimum-xor-path-in-a-grid/?envType=daily-question&envId=2026-10-28
+    rows = len(grid)
+    cols = len(grid[0])
+
+    @cache
+    def dfs(row: int, col: int, acc: int) -> int:
+        acc ^= grid[row][col]
+
+        if row == rows - 1 and col == cols - 1:
+            return acc
+
+        ans = float("inf")
+
+        if row + 1 < rows:
+            ans = min(ans, dfs(row + 1, col, acc))
+
+        if col + 1 < cols:
+            ans = min(ans, dfs(row, col + 1, acc))
+
+        return ans
+
+    return dfs(0, 0, 0)
+
+
+def test_minCost():
+    assert minCost([[1, 2], [3, 4]]) == 6
+    assert minCost([[1, 2]]) == 3

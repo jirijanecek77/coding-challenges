@@ -1,4 +1,5 @@
 import heapq
+from collections import defaultdict
 
 
 class UnionSet:
@@ -121,3 +122,103 @@ def partitionLabels(s: str) -> list[int]:
 
 def test_partitionLabels():
     assert partitionLabels("ababcbacadefegdehijhklij") == [9, 7, 8]
+
+
+class IslandsUnionSet(UnionSet):
+
+    def __init__(self, n: int):
+        super().__init__(n)
+        self.island_value = defaultdict(int)
+
+    def union(self, i: int, j: int) -> bool:
+        root_i = self.find(i)
+        root_j = self.find(j)
+
+        result = super().union(i, j)
+
+        if result:
+            new_root = self.find(root_i)
+            old_root = root_j if new_root == root_i else root_i
+            self.island_value[new_root] += self.island_value[old_root]
+        return result
+
+
+def countIslands(grid: list[list[int]], k: int) -> int:
+    rows = len(grid)
+    cols = len(grid[0])
+    dsu = IslandsUnionSet(rows * cols)
+
+    for row in range(rows):
+        for col in range(cols):
+            if grid[row][col] > 0:
+                dsu.island_value[row * cols + col] = grid[row][col]
+
+    for row in range(rows):
+        for col in range(cols):
+            if grid[row][col] == 0:
+                continue
+            current_idx = row * cols + col
+            if row > 0 and grid[row - 1][col] > 0:
+                dsu.union(current_idx, (row - 1) * cols + col)
+            if col > 0 and grid[row][col - 1] > 0:
+                dsu.union(current_idx, row * cols + col - 1)
+
+    return sum(
+        dsu.island_value[i] % k == 0
+        for i in range(rows * cols)
+        if dsu.find(i) == i and grid[i // cols][i % cols] > 0
+    )
+
+
+def test_countIslands():
+    assert (
+        countIslands(
+            grid=[
+                [0, 2, 1, 0, 0],
+                [0, 5, 0, 0, 5],
+                [0, 0, 1, 0, 0],
+                [0, 1, 4, 7, 0],
+                [0, 2, 0, 0, 8],
+            ],
+            k=5,
+        )
+        == 2
+    )
+
+
+def friendRequests(
+    n: int, restrictions: list[list[int]], requests: list[list[int]]
+) -> list[bool]:
+    # https://leetcode.com/problems/process-restricted-friend-requests
+    friends = UnionSet(n)
+
+    result = []
+    for i, j in requests:
+        root_i = friends.find(i)
+        root_j = friends.find(j)
+
+        if root_i == root_j:
+            result.append(True)
+        else:
+            result.append(False)
+            for u, v in restrictions:
+                root_u = friends.find(u)
+                root_v = friends.find(v)
+
+                if (root_u == root_i and root_v == root_j) or (
+                    root_u == root_j and root_v == root_i
+                ):
+                    break
+            else:
+                result[-1] = True
+                friends.union(i, j)
+
+    return result
+
+
+def test_friendRequests():
+    assert friendRequests(
+        n=5,
+        restrictions=[[0, 1], [1, 2], [2, 3]],
+        requests=[[0, 4], [1, 2], [3, 1], [3, 4]],
+    ) == [True, False, True, False]

@@ -1,3 +1,4 @@
+import heapq
 import math
 
 
@@ -208,3 +209,24 @@ def test_merge_intervals():
     assert merge_intervals_sweep_line([[1, 4], [3, 3]]) == [[1, 4]]
     assert merge_intervals_sweep_line([[1, 3], [3, 3], [5, 7]]) == [[1, 3], [5, 7]]
     assert merge_intervals_sweep_line([[3, 3], [5, 6]]) == [[3, 3], [5, 6]]
+
+
+def maxEvents(events: list[list[int]]) -> int:
+    heapq.heapify(events)
+
+    ans = 0
+    day = 1
+    while events:
+        s, e = heapq.heappop(events)
+        if s < day:
+            if day <= e:
+                heapq.heappush(events, [day, e])
+        else:
+            ans += 1
+            day = s + 1
+    return ans
+
+
+def test_maxEvents():
+    assert maxEvents([[1, 2], [1, 2], [1, 6], [1, 2], [1, 2]]) == 3
+    assert maxEvents([[1, 4], [4, 4], [2, 2], [3, 4], [1, 1]]) == 4

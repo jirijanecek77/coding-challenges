@@ -27,7 +27,7 @@ def is_valid_02(values: list[int]) -> bool:
 
 def solve_01():
     with open(filename) as file:
-        lines = file.readlines()
+        lines = file.read().strip().splitlines()
 
         results = sum(
             [is_valid([int(val) for val in line.split(" ")]) for line in lines]
@@ -38,7 +38,7 @@ def solve_01():
 
 def solve_02():
     with open(filename) as file:
-        lines = file.readlines()
+        lines = file.read().strip().splitlines()
 
         results = [is_valid_02([int(val) for val in line.split(" ")]) for line in lines]
 

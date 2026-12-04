@@ -5,7 +5,7 @@ filename = "data/aoc_01.txt"
 
 def solve_01():
     with open(filename) as file:
-        lines = file.readlines()
+        lines = file.read().strip().splitlines()
 
         list1, list2 = zip(*[line.strip().split("   ") for line in lines])
 
@@ -21,7 +21,7 @@ def solve_01():
 
 def solve_02():
     with open(filename) as file:
-        lines = file.readlines()
+        lines = file.read().strip().splitlines()
 
         list1, list2 = zip(*[line.strip().split("   ") for line in lines])
 

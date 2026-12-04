@@ -111,7 +111,7 @@ def test_findMaxForm():
     assert findMaxForm(["10", "0001", "111001", "1", "0"], 5, 3) == 4
 
 
-def knapsack_recursive(w: int, weights: list[int], prices: list[int]):
+def knapsack_recursive(capacity: int, weights: list[int], prices: list[int]):
     @lru_cache
     def dfs(weight: int, index: int) -> int:
         # Base Case
@@ -123,12 +123,11 @@ def knapsack_recursive(w: int, weights: list[int], prices: list[int]):
             prices[index - 1] + dfs(weight - weights[index - 1], index - 1),
         )
 
-    return dfs(w, len(weights))
+    return dfs(capacity, len(weights))
 
 
-def knapsack_2d_dp(
-    capacity: int, weights: tuple[int, ...], prices: tuple[int, ...], n: int
-) -> int:
+def knapsack_2d_dp(capacity: int, weights: list[int], prices: list[int]) -> int:
+    n = len(weights)
     dp = [[0 for _ in range(capacity + 1)] for _ in range(n + 1)]
 
     for i in range(1, n + 1):
@@ -146,29 +145,27 @@ def knapsack_2d_dp(
 def knapsack_1d_dp(
     capacity: int, weights: tuple[int, ...], prices: tuple[int, ...], n: int
 ) -> int:
+    n = len(weights)
     dp = [0] * (capacity + 1)
 
-    for i in range(1, n + 1):
+    for i in range(n):
+        for w in range(capacity, weights[i] - 1, -1):
+            dp[w] = max(dp[w], dp[w - weights[i]] + prices[i])
+        print(dp)
 
-        # Starting from back,
-        # so that we also have data of
-        # previous computation when taking i-1 items
-        for w in range(capacity, 0, -1):
-            if weights[i - 1] <= w:
-                # Finding the maximum value
-                dp[w] = max(dp[w], dp[w - weights[i - 1]] + prices[i - 1])
     return dp[-1]
 
 
 def knapsack_problem(capacity: int, weights: list[int], prices: list[int]) -> int:
-    # return knapsack_1d_dp(capacity, tuple(weights), tuple(prices), len(prices))
-    return knapsack_recursive(capacity, weights, prices)
+    return knapsack_1d_dp(capacity, tuple(weights), tuple(prices), len(prices))
+    # return knapsack_2d_dp(capacity, weights, prices)
+    # return knapsack_recursive(capacity, weights, prices)
 
 
 def test_knapsack_problem():
-    # assert knapsack_problem(50, [10, 20, 30], [60, 100, 120]) == 220
     assert knapsack_problem(5, [1, 2, 3, 4], [5, 2, 3, 2]) == 8
-    # assert knapsack_problem(10, [1, 2, 3, 4], [1, 2, 3, 5]) == 11
+    assert knapsack_problem(50, [10, 20, 30], [60, 100, 120]) == 220
+    assert knapsack_problem(10, [1, 2, 3, 4], [1, 2, 3, 5]) == 11
 
 
 def maximumSaleItems(items: list[list[int]], budget: int) -> int:

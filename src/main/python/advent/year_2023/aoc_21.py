@@ -63,6 +63,6 @@ if __name__ == "__main__":
         start = time.perf_counter()
 
         print(calculate(*read_data(file.readlines()), max_steps=64))
-        # print(calculate(file.readlines(), with_multiplier=True))
+        # print(calculate(file.read().strip().splitlines(), with_multiplier=True))
 
         print(f"Elapsed time: {time.perf_counter() - start}")

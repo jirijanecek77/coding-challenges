@@ -79,7 +79,6 @@ if __name__ == "__main__":
     with open(filename) as file:
         start = time.perf_counter()
 
-        # print(calculate(file.readlines()))
-        print(calculate(file.readlines(), with_multiplier=True))
+        print(calculate(file.read().strip().splitlines(), with_multiplier=True))
 
         print(f"Elapsed time: {time.perf_counter() - start}")

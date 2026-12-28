@@ -230,3 +230,37 @@ def maxEvents(events: list[list[int]]) -> int:
 def test_maxEvents():
     assert maxEvents([[1, 2], [1, 2], [1, 6], [1, 2], [1, 2]]) == 3
     assert maxEvents([[1, 4], [4, 4], [2, 2], [3, 4], [1, 1]]) == 4
+
+
+def minLights(lights: list[int]) -> int:
+    events = []
+    n = len(lights)
+
+    for i, v in enumerate(lights):
+        if v:
+            events.append((max(0, i - v), 1))
+            events.append((min(n - 1, i + v) + 1, -1))
+
+    result = 0
+    start_interval = 0
+    acc = 0
+    events.sort()
+    for pos, delta in events:
+        new_acc = acc + delta
+        if not acc and new_acc:
+            gap = pos - start_interval
+            result += (gap + 2) // 3
+        elif acc and not new_acc:
+            start_interval = pos + 1
+        acc = new_acc
+
+    gap = n - start_interval
+    result += (gap + 2) // 3
+    return result
+
+
+def test_min_lights():
+    assert minLights([0, 0, 0, 0, 0, 0, 1]) == 2
+    assert minLights([1, 3, 3]) == 0
+    assert minLights([0, 0, 0, 0]) == 2
+    assert minLights([0, 0, 0, 2, 0]) == 1

@@ -27,9 +27,9 @@ test_data = [
 
 def read_data(lines) -> tuple[set[Position], int]:
     return {
-        Position(row_index, col_index)
-        for row_index, line in enumerate(lines)
-        for col_index, val in enumerate(line)
+        Position(row, col)
+        for row, line in enumerate(lines)
+        for col, val in enumerate(line)
         if val == "@"
     }, len(lines)
 
@@ -61,7 +61,7 @@ def calculate(rolls_positions: set[Position], n: int) -> int:
     to_remove = rolls_positions
     result = 0
     while to_remove:
-        to_remove = set(filter(lambda pos: has_max_3_neighbours(pos), rolls_positions))
+        to_remove = set(filter(has_max_3_neighbours, rolls_positions))
         rolls_positions -= to_remove
         result += len(to_remove)
     return result

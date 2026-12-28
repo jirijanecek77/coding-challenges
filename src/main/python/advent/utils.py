@@ -1,6 +1,7 @@
 import math
 from collections import namedtuple
 from enum import Enum
+from typing import NamedTuple
 
 Vector = tuple[int, ...]
 
@@ -12,7 +13,14 @@ class Direction(str, Enum):
     RIGHT = ">"
 
 
-Position = namedtuple("Position", ["row", "col"], defaults=(0, 0))
+class Position(NamedTuple):
+    row: int = 0
+    col: int = 0
+
+    def __repr__(self) -> str:
+        return f"({self.row}, {self.col})"
+
+
 Point = namedtuple("Point", ["x", "y"], defaults=(0, 0))
 Point3D = namedtuple("Point3D", ["x", "y", "z"], defaults=(0, 0, 0))
 
@@ -78,9 +86,19 @@ def turn_right(direction: Direction) -> Direction:
             return Direction.UP
 
 
-def is_in_matrix(position: Position, playground_size: int) -> bool:
-    return 0 <= position.row < playground_size and 0 <= position.col < playground_size
+def is_in_matrix(position: Position, n: int) -> bool:
+    return 0 <= position.row < n and 0 <= position.col < n
 
 
 def distance(p1: Position, p2: Position) -> float:
     return math.sqrt((p1.row - p2.row) ** 2 + (p1.col - p2.col) ** 2)
+
+
+def get_symmetries(matrix: list[list[int]]):
+    """Returns 8 symmetries of a matrix - 4 rotations x 2 reflections"""
+
+    m = matrix
+    for _ in range(4):
+        yield m
+        yield [row[::-1] for row in m]
+        m = [list(col) for col in zip(*m[::-1])]
